@@ -14,6 +14,8 @@ Browser requests accept the exact ALLOWED_ORIGIN or http://localhost:4321. POST 
 
 ## Release data
 
+When anonymous GitHub API requests fail with no cached release, the Worker checks the project's Pages release.json for a matching repository with an explicitly empty, non-stale catalog of app files. It never accepts app binaries or download links from this fallback.
+
 Before the first stable Windows release, a GitHub 404 with no previous release returns `{ "repo": "MaksimGuglyk/hurvyn", "assets": [], "stale": false }`. With no GITHUB_READ_TOKEN configured, the Worker uses anonymous public GitHub reads with lower rate limits. Configure a read-only token for higher limits.
 
 The response contains repo, tag, version, date (GitHub published_at), notes, stale and assets. Each asset has file, size in bytes, sha256 as 64 lowercase hexadecimal characters and url. The installer and portable zip come first. The Worker reads the latest public release using a server-side token, reads the public SHA256SUMS without that token, and rejects conflicting GitHub asset digests. The Pages build verifies the actual bytes. Asset downloads go straight to GitHub.

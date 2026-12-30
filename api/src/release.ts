@@ -22,7 +22,7 @@ async function github(repo: string, token?: string): Promise<Release | PendingRe
         "User-Agent": "Hurvyn-Worker",
         Accept: "application/vnd.github+json",
       },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(6000),
     },
   );
@@ -90,6 +90,22 @@ async function github(repo: string, token?: string): Promise<Release | PendingRe
   };
 }
 
+// A new public repository can have visuals but no stable app release. If
+// anonymous requests fail, confirm this state against the verified Pages build.
+async function pendingOnPages(repo: string): Promise<PendingRelease | null> {
+  if (!/^[a-zA-Z0-9-]+\/[\w-]+$/.test(repo)) return null;
+  const [owner, project] = repo.toLowerCase().split("/");
+  const res = await fetch(`https://${owner}.github.io/${project}/release.json`, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!res.ok) return null;
+  const data = await res.json<Partial<Release>>();
+  if (data.repo !== repo || data.tag || data.stale !== false ||
+      !Array.isArray(data.assets) || data.assets.length !== 0) return null;
+  return { repo, assets: [], stale: false };
+}
+
 // The short-lived cache entry can expire before an upstream outage is detected.
 export async function getRelease(
   cache: Cache,
@@ -115,8 +131,11 @@ export async function getRelease(
     return data;
   } catch {
     const last = await cache.match(key + "/last");
-    if (!last) return null;
-    return { ...(await last.json<Release>()), stale: true };
+    if (last) return { ...(await last.json<Release>()), stale: true };
+    if (token) return null;
+    const pending = await pendingOnPages(repo).catch(() => null);
+    if (pending) await cache.put(key, cached(pending, 600)).catch(() => {});
+    return pending;
   }
 }
 export function cached(value: unknown, seconds: number) {

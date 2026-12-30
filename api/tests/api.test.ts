@@ -82,6 +82,23 @@ test("public repository before first app release", async () => {
   }
   assert.equal(calls, 1);
 });
+test("anonymous rate limits use only a verified pending Pages state", async () => {
+  const pending = { repo, assets: [], stale: false };
+  const query = () => app.request("https://worker.example/api/v1/release", {}, {
+    ...env, GITHUB_READ_TOKEN: undefined,
+  });
+  let snapshot = pending;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith("https://api.github.com/"))
+      return new Response(null, { status: 403 });
+    assert.equal(String(url), "https://owner.github.io/hurvyn/release.json");
+    return Response.json(snapshot);
+  };
+  assert.deepEqual(await (await query()).json(), pending);
+  cache.clear();
+  snapshot = { ...pending, repo: "wrong/repo" };
+  assert.equal((await query()).status, 503);
+});
 test("release cache, stale copy, no secrets", async () => {
   let calls = 0;
   const sha = "a".repeat(64);
