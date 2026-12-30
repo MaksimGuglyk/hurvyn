@@ -1,0 +1,33 @@
+---
+import Icon from "./Icon.astro";
+import { feedback } from "./feedback";
+const { t, uk } = Astro.props;
+const label = feedback[uk ? "uk" : "en"].motion;
+---
+
+<button
+  hidden
+  id="theme"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label={t.theme}
+  title={t.theme}
+>
+  <span aria-hidden="true"
+    ><Icon name="sun" size={16} /><Icon name="moon" size={16} /></span
+  >
+</button>
+<button
+  hidden
+  id="motion"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label={label}
+  title={label}
+>
+  <span aria-hidden="true"
+    ><Icon name="motion" size={17} /><Icon name="pause" size={13} /></span
+  >
+</button>

@@ -1,0 +1,35 @@
+{
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "lighthouse": "^13.9.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "type": "module",
+  "scripts": {
+    "check": "astro check",
+    "test:api": "node scripts/api-test.mjs",
+    "build": "node scripts/build.mjs && astro build && node scripts/seo.mjs",
+    "dev": "node scripts/build.mjs && astro dev",
+    "preview": "astro preview",
+    "test": "node scripts/release-test.mjs && node scripts/test.mjs",
+    "test:motion": "node scripts/test-motion.mjs",
+    "record:motion": "node scripts/record-motion.mjs",
+    "audit:mobile": "node scripts/audit.mjs"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/win32-x64": "4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "@astrojs/language-server": "2.15.4",
+    "@types/node": "^22.20.8",
+    "parse5": "^7.3.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.9.3"
+  }
+}

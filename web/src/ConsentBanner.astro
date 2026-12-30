@@ -1,0 +1,12 @@
+---
+const { t } = Astro.props;
+---
+
+<aside id="consent" class="wrap glass">
+  <p>{t.consent} {import.meta.env.PUBLIC_API_ORIGIN && t.countNotice}</p><div
+    class="flex gap-2"
+  >
+    <button class="btn" data-choice="yes">{t.accept}</button>
+    <button class="btn" data-choice="no">{t.decline}</button>
+  </div>
+</aside>

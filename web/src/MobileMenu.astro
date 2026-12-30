@@ -1,0 +1,13 @@
+---
+import Icon from "./Icon.astro";
+const { t } = Astro.props;
+---
+
+<button
+  hidden
+  id="menu"
+  type="button"
+  aria-label={t.menu}
+  aria-expanded="false"
+  aria-controls="nav"><Icon name="menu" /></button
+>

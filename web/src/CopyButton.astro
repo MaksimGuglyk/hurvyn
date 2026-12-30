@@ -1,0 +1,17 @@
+---
+import Icon from "./Icon.astro";
+import { feedback } from "./feedback";
+const { hash } = Astro.props;
+const label = feedback[Astro.props.uk ? "uk" : "en"].copy;
+---
+
+<code class="checksum"
+  >SHA-256 <span data-sha>{hash}</span><button
+    hidden
+    class="copy"
+    data-hash={hash}
+    aria-label={label}
+    title={label}
+    ><Icon name="copy" size={17} /><Icon name="check" size={17} /></button
+  ></code
+>

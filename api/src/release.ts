@@ -1,0 +1,119 @@
+import { appFiles, type Release } from "../../shared/api";
+
+interface GithubAsset {
+  name: string;
+  size: number;
+  browser_download_url: string;
+  digest?: string | null;
+}
+interface GithubRelease {
+  tag_name: string;
+  published_at: string;
+  assets: GithubAsset[];
+}
+
+async function github(repo: string, token: string): Promise<Release> {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) throw Error("Configuration");
+  const response = await fetch(
+    "https://api.github.com/repos/" + repo + "/releases/latest",
+    {
+      headers: {
+        Authorization: "Bearer " + token,
+        "User-Agent": "Hurvyn-Worker",
+        Accept: "application/vnd.github+json",
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(6000),
+    },
+  );
+  if (!response.ok) throw Error("GitHub");
+  const {
+    tag_name: tag,
+    published_at: date,
+    assets,
+  } = await response.json<GithubRelease>();
+  if (!/^[a-zA-Z0-9][\w.+-]*$/.test(tag) || !Number.isFinite(Date.parse(date)))
+    throw Error("Release metadata");
+  const root = "https://github.com/" + repo + "/releases/";
+  const base = root + "download/" + encodeURIComponent(tag) + "/";
+  const sums = assets.find((a) => a.name === "SHA256SUMS");
+  if (
+    !sums ||
+    sums.browser_download_url !== base + sums.name ||
+    sums.size > 262144
+  )
+    throw Error("Checksum file");
+  // Public download host never receives the API authorization header.
+  const file = await fetch(sums.browser_download_url, {
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!file.ok) throw Error("Checksums");
+  const hashes = new Map<string, string>();
+  for (const line of (await file.text()).trim().split(/\r?\n/)) {
+    const m = line.match(/^([a-f\d]{64})\s+\*?(.+)$/i);
+    if (!m || hashes.has(m[2])) throw Error("Invalid checksums");
+    hashes.set(m[2], m[1].toLowerCase());
+  }
+  const names = [
+    ...appFiles,
+    ...assets
+      .map((a) => a.name)
+      .filter(
+        (n) =>
+          !appFiles.some((f) => f === n) &&
+          hashes.has(n) &&
+          /^[\w.-]+$/.test(n),
+      ),
+  ];
+  return {
+    repo,
+    tag,
+    version: tag.replace(/^v/, ""),
+    date,
+    notes: root + "tag/" + encodeURIComponent(tag),
+    stale: false,
+    assets: names.map((name) => {
+      const a = assets.find((item) => item.name === name);
+      const sha256 = hashes.get(name);
+      if (
+        !a ||
+        !sha256 ||
+        a.browser_download_url !== base + name ||
+        !Number.isSafeInteger(a.size) ||
+        a.size < 1 ||
+        (a.digest && a.digest !== "sha256:" + sha256)
+      )
+        throw Error("Asset mismatch");
+      return { file: name, size: a.size, url: a.browser_download_url, sha256 };
+    }),
+  };
+}
+
+// The short-lived cache entry can expire before an upstream outage is detected.
+export async function getRelease(
+  cache: Cache,
+  origin: string,
+  repo: string,
+  token: string,
+) {
+  const key = origin + "/_cache/release/" + repo;
+  const hit = await cache.match(key);
+  if (hit) return hit.json<Release>();
+  try {
+    const data = await github(repo, token);
+    await Promise.all([
+      cache.put(key, cached(data, 600)),
+      cache.put(key + "/last", cached(data, 604800)),
+    ]).catch(() => {});
+    return data;
+  } catch {
+    const last = await cache.match(key + "/last");
+    if (!last) return null;
+    return { ...(await last.json<Release>()), stale: true };
+  }
+}
+export function cached(value: unknown, seconds: number) {
+  return Response.json(value, {
+    headers: { "Cache-Control": "public, max-age=" + seconds },
+  });
+}

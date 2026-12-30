@@ -1,0 +1,14 @@
+---
+import { feedback } from "./feedback";
+const text = feedback[Astro.props.uk ? "uk" : "en"];
+---
+
+<div
+  id="toast"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  data-done={text.done}
+  data-error={text.error}
+>
+</div>

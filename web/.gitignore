@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.cache/
+public/catalog.json
+public/release.json
+public/examples/
+.env
+.env.*
+!.env.example
+.lighthouseci/

@@ -1,0 +1,62 @@
+---
+import Icon from "./Icon.astro";
+import PackPreview from "./PackPreview.astro";
+import { types, packs } from "./data";
+const { t, base, catalog, link } = Astro.props;
+---
+
+<div class="filters">
+  <input
+    id="search"
+    type="search"
+    placeholder={t.search}
+    aria-label={t.search}
+  />
+  <select id="type" aria-label={t.type}>
+    {
+      t.types.map((name: string, i: number) => (
+        <option value={types[i]}>{name}</option>
+      ))
+    }
+  </select>
+  <select id="sort" aria-label={t.sort}>
+    <option value="date">{t.newest}</option>
+    <option value="popular">{t.popular}</option>
+  </select>
+</div>
+<p role="status" aria-live="polite" id="empty" hidden>
+  {t.empty}
+</p>
+<div class="cards" id="catalog">
+  {
+    catalog.map((p: any) => (
+      <a
+        class="pack glass"
+        data-type={p.type}
+        data-pack={p.id}
+        data-search={[
+          p.name,
+          packs.find((a: any) => a.id === p.id).name,
+          ...p.tags,
+        ]
+          .join(" ")
+          .toLowerCase()}
+        data-count={p.count}
+        href={link("visuals/" + p.id)}
+      >
+        <PackPreview p={p} base={base} />
+        <div class="p-6">
+          <small>{t.types[types.indexOf(p.type)]}</small>
+          <h2>
+            {p.name}
+            <Icon name="arrow" />
+          </h2>
+          <p>{p.description}</p>
+          <span hidden class="count">
+            <span>{p.count}</span> {t.downloads}
+          </span>
+        </div>
+      </a>
+    ))
+  }
+</div>

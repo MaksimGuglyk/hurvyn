@@ -1,0 +1,37 @@
+---
+const paths: Record<string, string> = {
+  motion: "M2 6h10m-7 6h4m-7 6h10m9-6a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
+  copy: "M8 8h12v13H8zM4 16V3h12",
+  check: "M4 12l5 5 11-11",
+  windows: "M2 2h9v9H2z M13 2h9v9h-9z M2 13h9v9H2z M13 13h9v9h-9z",
+  grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  down: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4",
+  moon: "M21 15A10 10 0 0 1 9 3a9 9 0 1 0 12 12Z",
+  globe:
+    "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+  menu: "M3 6h18M3 12h18M3 18h18",
+  pause: "M6 4h4v16H6zM14 4h4v16h-4z",
+  play: "M6 3l14 9-14 9z",
+  island: "M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7M17 12h-.1",
+  music:
+    "M9 17V5l12-3v13M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  image: "M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M16 7h.1",
+  dock: "M2 7h20v10H2zM7 12h.1M12 12h.1M17 12h.1",
+  snow: "M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+};
+const { name, size = 20 } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={["windows", "pause", "play"].includes(name) ? "currentColor" : "none"}
+  stroke="currentColor"
+  stroke-width={["windows", "pause", "play"].includes(name) ? 0 : 1.8}
+  stroke-linecap="round"
+  stroke-linejoin="round"><path d={paths[name]}></path></svg
+>

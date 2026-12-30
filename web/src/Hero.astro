@@ -1,0 +1,41 @@
+---
+import Icon from "./Icon.astro";
+import CopyButton from "./CopyButton.astro";
+const { t, installer, r, size, download, visuals, uk } = Astro.props;
+---
+
+<section class="hero">
+  <div class="badge">
+    <Icon name="windows" size={15} />
+    {t.platform}
+  </div>
+  <h1>Hurvyn</h1>
+  <p>{t.intro}</p>
+  <div class="actions">
+    <>
+      <a
+        class="btn primary"
+        href={download}
+        data-file="Hurvyn-Setup.exe"
+        download={!!installer}
+      >
+        <Icon name="down" />
+        {t.get}
+      </a>
+      <a class="btn" href={visuals}>
+        <Icon name="grid" />
+        {t.browse}
+      </a>
+    </>
+  </div>
+  {
+    (
+      <small hidden={!installer} data-meta="Hurvyn-Setup.exe">
+        <span class="version">v{r.version}</span> ·{" "}
+        <span data-size>{installer && size(installer.size)}</span>
+        <CopyButton hash={installer?.sha256} uk={uk} />
+      </small>
+    )
+  }
+  <small data-fallback hidden={!r.stale}>{t.stale}</small>
+</section>

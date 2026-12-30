@@ -1,0 +1,149 @@
+---
+const { t, api } = Astro.props;
+const key = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<form
+  id="contact"
+  method="post"
+  class="glass"
+  data-key={key}
+  data-ok={t.sent}
+  data-fail={t.sendFailed}
+  data-unavailable={t.unavailable}
+>
+  <label
+    >{t.sender}<input
+      name="name"
+      autocomplete="name"
+      required
+      maxlength="100"
+    /></label
+  >
+  <label
+    >{t.email}<input
+      type="email"
+      name="email"
+      autocomplete="email"
+      required
+      maxlength="254"
+    /></label
+  >
+  <label
+    >{t.message}<textarea name="message" required maxlength="2000" rows="6"
+    ></textarea></label
+  >
+  <div id="challenge"></div>
+  <button type="submit" class="btn primary" disabled>{t.send}</button>
+  <p aria-live="polite" role="status">{!api || !key ? t.unavailable : ""}</p>
+</form>
+<style>
+  form {
+    padding: clamp(12px, 3vw, 32px);
+    display: grid;
+    gap: 20px;
+  }
+  label {
+    display: grid;
+    gap: 8px;
+  }
+  textarea {
+    border: 1px solid var(--line);
+    background: var(--field);
+    padding: 14px 20px;
+    border-radius: 16px;
+    resize: vertical;
+  }
+  button {
+    justify-self: start;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+</style>
+<script>
+  import type { Contact } from "../../shared/api";
+  const form = document.querySelector<HTMLFormElement>("#contact")!;
+  const key = form.dataset.key;
+  const api = document.body.dataset.api;
+  const send = form.querySelector("button")!;
+  const status = form.querySelector("p")!;
+  const unavailable = () => {
+    status.textContent = form.dataset.unavailable!;
+    send.disabled = true;
+  };
+  if (key && api) {
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.onerror = unavailable;
+    script.onload = () => {
+      const turnstile = (
+        window as Window & {
+          turnstile?: {
+            render: (el: string, o: object) => string;
+            reset: (id: string) => void;
+          };
+        }
+      ).turnstile;
+      if (!turnstile) return unavailable();
+      let token = "",
+        sending = false;
+      const locale = document.documentElement.lang === "uk" ? "uk" : "en";
+      const widget = turnstile.render("#challenge", {
+        sitekey: key,
+        action: "contact",
+        language: locale,
+        size: "flexible",
+        callback: (value: string) => {
+          token = value;
+          send.disabled = sending || !token;
+        },
+        "expired-callback": () => {
+          token = "";
+          send.disabled = true;
+        },
+        "error-callback": () => {
+          token = "";
+          unavailable();
+          return true;
+        },
+      });
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!token || sending) return;
+        sending = send.disabled = true;
+        status.textContent = "";
+        const data = new FormData(form);
+        const body: Contact = {
+          name: String(data.get("name")),
+          email: String(data.get("email")),
+          message: String(data.get("message")),
+          turnstileToken: token,
+          locale,
+        };
+        try {
+          const response = await fetch(api + "/api/v1/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            signal: AbortSignal.timeout(22000),
+          });
+          if (!response.ok || !(await response.json()).ok) throw Error();
+          form.reset();
+          status.textContent = form.dataset.ok!;
+        } catch {
+          status.textContent = form.dataset.fail!;
+        } finally {
+          sending = false;
+          token = "";
+          turnstile.reset(widget);
+        }
+      };
+    };
+    document.head.append(script);
+  }
+</script>

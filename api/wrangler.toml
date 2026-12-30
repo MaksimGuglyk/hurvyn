@@ -1,0 +1,40 @@
+name = "hurvyn-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[build]
+command = "node scripts/catalog.mjs"
+
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGIN = "https://username.github.io"
+RELEASE_REPO = "owner/hurvyn"
+CONTACT_TO = "contact@example.invalid"
+CONTACT_FROM = "Hurvyn <website@example.invalid>"
+BUILD_VERSION = "local"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hurvyn"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[env.staging]
+name = "hurvyn-api-staging"
+workers_dev = true
+
+[env.staging.vars]
+ALLOWED_ORIGIN = "https://username.github.io"
+RELEASE_REPO = "owner/hurvyn"
+CONTACT_TO = "contact@example.invalid"
+CONTACT_FROM = "Hurvyn <website@example.invalid>"
+BUILD_VERSION = "staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "hurvyn-staging"
+database_id = "11111111-1111-1111-1111-111111111111"
+migrations_dir = "migrations"

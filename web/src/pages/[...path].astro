@@ -1,0 +1,397 @@
+---
+import "../style.css";
+import "../motion.css";
+import { motionVars } from "../motion";
+import Contact from "../Contact.astro";
+import { appFiles } from "../../../shared/api";
+import Hero from "../Hero.astro";
+import ThemeToggle from "../ThemeToggle.astro";
+import MobileMenu from "../MobileMenu.astro";
+import ConsentBanner from "../ConsentBanner.astro";
+import Toast from "../Toast.astro";
+import CopyButton from "../CopyButton.astro";
+import CatalogGrid from "../CatalogGrid.astro";
+import FeatureCard from "../FeatureCard.astro";
+import Icon from "../Icon.astro";
+import Desktop from "../Desktop.astro";
+import PackPreview from "../PackPreview.astro";
+import { locales, routes, packs, release as r, changes } from "../data";
+export function getStaticPaths() {
+  return (["en", "uk"] as const).flatMap((lang) =>
+    [...routes, ...packs.map((p: any) => "visuals/" + p.id)].map((path) => ({
+      params: {
+        path:
+          ((lang === "uk" ? "uk/" : "") + path).replace(/\/$/, "") || undefined,
+      },
+      props: { lang, path },
+    })),
+  );
+}
+const { lang, path } = Astro.props as { lang: "en" | "uk"; path: string };
+const t = locales[lang],
+  uk = lang === "uk",
+  base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const root = base + (uk ? "uk/" : ""),
+  link = (s: string) => root + (s ? s + "/" : "");
+const alt = (l: string) =>
+  base + (l === "uk" ? "uk/" : "") + (path ? path + "/" : "");
+const absolute = (url: string) => new URL(url, Astro.site).href;
+const other = uk ? "en" : "uk",
+  page = routes.indexOf(path);
+const catalog = packs.map((p: any) => ({ ...p, ...(uk ? p.uk : {}) }));
+const pack = catalog.find((p: any) => path === "visuals/" + p.id);
+const title = page === 6 ? t.contactTitle : pack?.name || t.nav[page],
+  desc =
+    page === 6
+      ? t.contactLead
+      : pack?.description || (page === 0 ? t.intro : t.desc[page - 1]);
+const date = (d: string) =>
+  new Date(d).toLocaleDateString(lang, { dateStyle: "long", timeZone: "UTC" });
+const size = (n: number) =>
+  new Intl.NumberFormat(lang, {
+    maximumFractionDigits: 2,
+    style: "unit",
+    unit: n >= 1e6 ? "megabyte" : "kilobyte",
+  }).format(n / (n >= 1e6 ? 1e6 : 1e3));
+const installer = r.assets[0];
+const download = installer?.url || link("download");
+const api = import.meta.env.PUBLIC_API_ORIGIN || "";
+if (api && (new URL(api).origin !== api || !api.startsWith("https://")))
+  throw Error("Expected HTTPS API origin");
+const challenge = page === 6 ? " https://challenges.cloudflare.com" : "";
+const csp =
+  "default-src 'self'; script-src 'self'" +
+  challenge +
+  "; frame-src 'self'" +
+  challenge +
+  "; style-src 'self' 'unsafe-inline'; connect-src 'self' " +
+  api +
+  " https://github.com https://release-assets.githubusercontent.com" +
+  challenge +
+  "; object-src 'none'; base-uri 'none'; form-action 'self'";
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Hurvyn",
+  operatingSystem: "Windows 11",
+  applicationCategory: "DesktopEnhancementApplication",
+  description: desc,
+  softwareVersion: r.version,
+  downloadUrl: installer?.url,
+};
+---
+
+<!doctype html>
+<html lang={lang} style={motionVars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Navigation opt-in must be parsed before the blocking preference script. -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <title>{page === 0 ? "Hurvyn — " + t.intro : title + " · Hurvyn"}</title>
+    <meta name="description" content={desc} />
+    <link rel="icon" href={base + "hurvyn.ico"} />
+    <link rel="canonical" href={absolute(alt(lang))} />
+    {
+      ["en", "uk"].map((l) => (
+        <link rel="alternate" hreflang={l} href={absolute(alt(l))} />
+      ))
+    }
+    <meta property="og:image" content={absolute(base + "social.png")} /><meta
+      property="og:title"
+      content={"Hurvyn · " + title}
+    /><meta property="og:description" content={desc} /><meta
+      property="og:type"
+      content="website"
+    />
+    {
+      [0, 2].includes(page) && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
+        />
+      )
+    }
+    <script is:inline src={base + "theme.js"}></script>
+  </head>
+  <body data-api={api} data-repo={r.repo} class:list={{ home: page === 0 }}>
+    <div
+      class="aura"
+      aria-hidden="true"
+      style={"--art:url(" +
+        base +
+        "glow.webp);--mobile:url(" +
+        base +
+        "glow-small.webp)"}
+    >
+      {
+        page === 0 && (
+          <>
+            <>
+              <i />
+              <i />
+            </>
+          </>
+        )
+      }
+    </div>
+    <header
+      transition:name="header"
+      transition:animate="none"
+      class="wrap flex items-center justify-between"
+    >
+      <a class="brand" href={root}
+        ><img
+          src={base + "hurvyn-logo.svg"}
+          width="44"
+          height="22"
+          alt=""
+        />Hurvyn</a
+      >
+      <nav id="nav" class="flex">
+        {
+          [0, 1, 2, 3, 4].map((i) => (
+            <a
+              aria-current={
+                page === i || (pack && i === 1) ? "page" : undefined
+              }
+              href={link(routes[i])}
+            >
+              {t.nav[i]}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="flex items-center gap-2">
+        <a
+          class="language"
+          data-language
+          href={alt(other)}
+          lang={other}
+          aria-label={uk ? "English" : "Українська"}
+          ><Icon name="globe" size={18} />{uk ? "EN" : "UA"}</a
+        >
+        <ThemeToggle t={t} uk={uk} /><MobileMenu t={t} />
+      </div>
+    </header>
+    <a hidden class="suggest" data-language href={alt(other)} lang={other}
+      >{uk ? "English" : "Українська"} →</a
+    >
+    <main class="wrap">
+      {
+        page === 0 ? (
+          <>
+            <Hero
+              t={t}
+              installer={installer}
+              r={r}
+              size={size}
+              download={download}
+              visuals={link("visuals")}
+              uk={uk}
+            />
+            <Desktop t={t} base={base} />
+            <section class="features">
+              <>
+                <h2 data-reveal>{t.features}</h2>
+                <div class="cards">
+                  {t.names.map((_, i) => (
+                    <FeatureCard t={t} i={i} />
+                  ))}
+                </div>
+              </>
+            </section>
+            <section class="cta glass" data-reveal>
+              <a
+                class="primary btn"
+                data-file={appFiles[0]}
+                href={download}
+                download={!!installer}
+              >
+                <Icon name="down" />
+                {t.get}
+              </a>
+              <small data-meta={appFiles[0]} hidden={!installer}>
+                <span data-size>{installer && size(installer.size)}</span>
+                <CopyButton hash={installer?.sha256} uk={uk} />
+              </small>
+            </section>
+          </>
+        ) : (
+          <section class:list={["inside", { narrow: page !== 1 }]}>
+            {pack && <a href={link("visuals")}>← {t.nav[1]}</a>}
+            <h1>{title}</h1>
+            <p class="lead">{page === 2 ? t.requirements : desc}</p>
+            {(page === 1 || page === 2 || pack) && (
+              <p data-fallback hidden={!r.stale}>
+                {t.stale}
+              </p>
+            )}
+            {page === 1 && (
+              <>
+                <CatalogGrid t={t} catalog={catalog} base={base} link={link} />
+              </>
+            )}
+            {pack && (
+              <>
+                <PackPreview p={pack} base={base} big uk={uk} />
+                <article class="glass" data-reveal>
+                  <h2>{t.included}</h2>
+                  <p>
+                    {pack.author} · v{pack.version} · {t.license} {pack.license}
+                  </p>
+                  <p>
+                    {t.min} · Hurvyn {pack.minimum}+
+                  </p>
+                  <p>{t.example}</p>
+                </article>
+              </>
+            )}
+            {(pack || page === 2) && (
+              <>
+                {page === 2 && (
+                  <p>
+                    <span data-pending hidden={!!installer}>
+                      {t.pending}
+                    </span>
+                    <span data-current hidden={!installer}>
+                      <span class="version">v{r.version}</span> ·{" "}
+                      <span data-date>{installer && date(r.date)}</span>
+                    </span>
+                  </p>
+                )}
+                {(pack
+                  ? pack.assets
+                  : appFiles.map((file, i) => r.assets[i] || { file })
+                ).map((a: any, i: number) => (
+                  <article
+                    class="glass"
+                    data-reveal={!!a.url}
+                    data-meta={a.file}
+                    hidden={!a.url}
+                  >
+                    <a
+                      class="btn primary"
+                      download
+                      data-pack={pack?.id}
+                      data-file={a.file}
+                      href={
+                        !a.url
+                          ? undefined
+                          : a.url.startsWith("https:")
+                            ? a.url
+                            : base + a.url
+                      }
+                    >
+                      <Icon name="down" />
+                      {pack
+                        ? a.file
+                        : i
+                          ? t.portable + " .zip"
+                          : t.installer + " .exe"}{" "}
+                      · <span data-size>{a.size && size(a.size)}</span>
+                    </a>
+                    <CopyButton hash={a.sha256} uk={uk} />
+                  </article>
+                ))}
+                {pack ? (
+                  <article class="glass" data-reveal>
+                    <h2>{t.install}</h2>
+                    <p>{pack.type === "widget-set" ? t.widget : t.guide}</p>
+                  </article>
+                ) : (
+                  <>
+                    <a
+                      class="textlink"
+                      data-notes
+                      href={r.notes || link("changelog")}
+                    >
+                      {t.notes} →
+                    </a>
+                    <article class="glass" data-reveal>
+                      <h2>{t.verify}</h2>
+                      <p>{t.how}</p>
+                      <code>
+                        Get-FileHash .\Hurvyn-Setup.exe -Algorithm SHA256
+                      </code>
+                      <code>
+                        Get-FileHash .\Hurvyn-Portable.zip -Algorithm SHA256
+                      </code>
+                    </article>
+                    <article class="glass" data-reveal>
+                      <h2>SmartScreen</h2>
+                      <p>{t.warning}</p>
+                    </article>
+                  </>
+                )}
+              </>
+            )}
+            {page === 3 &&
+              changes.map((c) => (
+                <article class="glass" data-reveal>
+                  <h2>v{c.version}</h2>
+                  <small>{date(c.date)}</small>
+                  <ul class="list-disc pl-5">
+                    {c[lang].map((s) => (
+                      <li>{s}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            {page === 4 && (
+              <article class="glass" data-reveal>
+                <p>{t.about}</p>
+                <h2>{t.nav[5]}</h2>
+                <p>{t.privacy[0]}</p>
+                <a class="textlink" href={link("privacy")}>
+                  {t.nav[5]} →
+                </a>
+                <a class="textlink" href={link("contact")}>
+                  {t.contactTitle} →
+                </a>
+                {r.repo ? (
+                  <a
+                    class="btn"
+                    href={"https://github.com/" + r.repo + "/issues"}
+                  >
+                    {t.contact}
+                  </a>
+                ) : (
+                  <p>{t.local}</p>
+                )}
+              </article>
+            )}
+            {page === 6 && (
+              api && import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+                ? <Contact t={t} api={api} />
+                : r.repo
+                  ? <a class="btn" href={"https://github.com/" + r.repo + "/issues"}>{t.contact}</a>
+                  : <p>{t.unavailable}</p>
+            )}
+            {page === 5 && (
+              <article class="glass" data-reveal>
+                {api && <p>{t.countNotice}</p>}
+                {t.privacy.map((s) => (
+                  <p>{s}</p>
+                ))}
+              </article>
+            )}
+          </section>
+        )
+      }
+    </main>
+    <ConsentBanner t={t} /><Toast uk={uk} />
+    <footer class="wrap flex flex-wrap gap-6">
+      <b>Hurvyn</b>{
+        [2, 3, 4, 5].map((i) => <a href={link(routes[i])}>{t.nav[i]}</a>)
+      }<button hidden id="prefs">{t.prefs}</button>
+    </footer>
+    <script src="../client.ts"></script>
+  </body>
+</html>

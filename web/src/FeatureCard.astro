@@ -1,0 +1,14 @@
+---
+import Icon from "./Icon.astro";
+const { t, i } = Astro.props;
+---
+
+<article class="glass" data-reveal style={"--order:" + Math.min(i, 5)}>
+  <Icon
+    size={28}
+    name={["island", "music", "grid", "image", "dock", "snow"][i]}
+  />
+  <h3>{t.names[i]}</h3>
+  <p>{t.details[i]}</p>
+  {[3, 4].includes(i) && <small>{t.planned}</small>}
+</article>

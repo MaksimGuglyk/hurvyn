@@ -1,0 +1,109 @@
+---
+import { feedback } from "./feedback";
+const { p, base, big = false, uk } = Astro.props;
+const a = p.tokens;
+const width = big ? 1600 : 400;
+const labels = feedback[uk ? "uk" : "en"];
+// The first pair is one responsive picture. Further URLs represent independent views.
+const frames = big ? p.previews.slice(1) : [p.previews[0]];
+function darkInk(hex: string) {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+}
+---
+
+<div class="art">
+  {
+    frames.map((file: string, i: number) => (
+      <picture class:list={{ current: !i }} aria-hidden={i !== 0}>
+        <source
+          type="image/webp"
+          srcset={
+            i
+              ? base + file
+              : base +
+                p.previews[0] +
+                " 400w, " +
+                base +
+                p.previews[1] +
+                " 1600w"
+          }
+          sizes={
+            big
+              ? "(max-width: 880px) 91vw, 800px"
+              : "(max-width: 815px) 91vw, 590px"
+          }
+        />
+        <img
+          loading="lazy"
+          width={width}
+          height={(width * 9) / 16}
+          alt={p.name}
+          src={base + file.replace(".webp", ".jpg")}
+        />
+      </picture>
+    ))
+  }
+  {
+    a && (
+      <div
+        class="sample"
+        style={{
+          background: a.colors.background,
+          color: a.colors.text,
+          borderRadius: a.radius + "px",
+          backdropFilter: "blur(" + a.blur + "px)",
+          fontFamily: a.typography + ",sans-serif",
+        }}
+      >
+        {big && (
+          <>
+            <span
+              aria-hidden="true"
+              class="color-layer selected"
+              style={{ background: a.colors.background }}
+            />
+            <span aria-hidden="true" class="color-layer" />
+          </>
+        )}
+        <div class="flex justify-between items-center">
+          <b>10:24</b>
+          <span style={{ color: a.colors.highlight }}>18°</span>
+        </div>
+        <div class="swatches">
+          {(Object.values(a.colors) as string[]).map((c, i) => (
+            <i style={{ background: c }}>
+              {big && (
+                <button
+                  hidden
+                  data-color={c}
+                  data-dark={darkInk(c) ? "" : undefined}
+                  aria-label={labels.swatch + " " + c}
+                  aria-pressed={i === 0}
+                />
+              )}
+            </i>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {
+    frames.length > 1 && (
+      <div class="frames">
+        {frames.map((_: string, i: number) => (
+          <button
+            hidden
+            aria-label={labels.image + " " + (i + 1)}
+            aria-pressed={i === 0}
+            data-frame={i}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+    )
+  }
+</div>

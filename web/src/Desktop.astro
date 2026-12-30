@@ -1,0 +1,68 @@
+---
+import Icon from "./Icon.astro";
+const { t, base } = Astro.props;
+---
+
+<figure class="frame" aria-label={t.preview}>
+  <div class="screen">
+    <video
+      muted
+      playsinline
+      preload="none"
+      poster={base + "dusk-1600.webp"}
+      width="1600"
+      height="900"
+      aria-label={t.preview}
+      data-src={base + "desktop.mp4"}></video>
+    <img
+      class="poster"
+      src={base + "dusk-1600.webp"}
+      width="1600"
+      height="900"
+      alt=""
+      aria-hidden="true"
+    />
+    <div class="island">
+      <img src={base + "dusk-400.webp"} alt="" width="32" height="32" /><div
+        class="wave"
+        aria-hidden="true"
+      >
+        {
+          [5, 11, 18, 9, 16, 7, 4].map((h) => (
+            <i style={"height:" + h / 10 + "em"} />
+          ))
+        }
+      </div>
+    </div>
+    <div class="clockface"><span>{t.day}</span><strong>10:24</strong></div>
+    <div class="weather widget">
+      <b>{t.city}</b><strong>18°</strong><div class="cloud"></div>{t.weather}
+    </div>
+    <div class="calendar widget">
+      <b>{t.month}</b><div>
+        {
+          [
+            ...t.week.split(" "),
+            "",
+            ...Array.from({ length: 31 }, (_, i) => i + 1),
+          ].map((n) => <span class:list={{ today: n === 29 }}>{n}</span>)
+        }
+      </div>
+    </div>
+    <div class="dock">
+      {
+        ["windows", "grid", "image", "music", "sun"].map((name) => (
+          <Icon name={name} size="1.9em" />
+        ))
+      }
+    </div>
+    <button
+      hidden
+      id="pause"
+      aria-label={t.pause}
+      data-play={t.play}
+      data-pause={t.pause}
+      ><Icon name="pause" size={16} /><Icon name="play" size={16} /></button
+    >
+  </div>
+</figure>
