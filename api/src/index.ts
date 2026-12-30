@@ -19,7 +19,7 @@ export interface Bindings {
   CONTACT_FROM: string;
   RELEASE_REPO: string;
   BUILD_VERSION: string;
-  GITHUB_READ_TOKEN: string;
+  GITHUB_READ_TOKEN?: string;
   TURNSTILE_SECRET: string;
   RESEND_API_KEY: string;
 }

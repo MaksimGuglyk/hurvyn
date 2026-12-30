@@ -1,4 +1,5 @@
 export type Asset = { file: string; size: number; sha256: string; url: string };
+export type PendingRelease = { repo: string; assets: []; stale: false };
 export type Release = {
   repo: string;
   tag: string;

@@ -1,4 +1,4 @@
-import { appFiles, type Release } from "../../shared/api";
+import { appFiles, type PendingRelease, type Release } from "../../shared/api";
 
 interface GithubAsset {
   name: string;
@@ -12,13 +12,13 @@ interface GithubRelease {
   assets: GithubAsset[];
 }
 
-async function github(repo: string, token: string): Promise<Release> {
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) throw Error("Configuration");
+async function github(repo: string, token?: string): Promise<Release | PendingRelease> {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error("Configuration");
   const response = await fetch(
     "https://api.github.com/repos/" + repo + "/releases/latest",
     {
       headers: {
-        Authorization: "Bearer " + token,
+        ...(token ? { Authorization: "Bearer " + token } : {}),
         "User-Agent": "Hurvyn-Worker",
         Accept: "application/vnd.github+json",
       },
@@ -26,6 +26,7 @@ async function github(repo: string, token: string): Promise<Release> {
       signal: AbortSignal.timeout(6000),
     },
   );
+  if (response.status === 404) return { repo, assets: [], stale: false };
   if (!response.ok) throw Error("GitHub");
   const {
     tag_name: tag,
@@ -94,13 +95,19 @@ export async function getRelease(
   cache: Cache,
   origin: string,
   repo: string,
-  token: string,
+  token?: string,
 ) {
   const key = origin + "/_cache/release/" + repo;
   const hit = await cache.match(key);
-  if (hit) return hit.json<Release>();
+  if (hit) return hit.json<Release | PendingRelease>();
   try {
     const data = await github(repo, token);
+    if (!("tag" in data)) {
+      const last = await cache.match(key + "/last");
+      if (last) return { ...(await last.json<Release>()), stale: true };
+      await cache.put(key, cached(data, 600)).catch(() => {});
+      return data;
+    }
     await Promise.all([
       cache.put(key, cached(data, 600)),
       cache.put(key + "/last", cached(data, 604800)),

@@ -66,6 +66,22 @@ function request(path: string, body?: unknown, site = origin) {
     env,
   );
 }
+test("public repository before first app release", async () => {
+  let calls = 0;
+  globalThis.fetch = async (_url, opts) => {
+    calls++;
+    assert.equal(new Headers(opts?.headers).has("Authorization"), false);
+    return new Response(null, { status: 404 });
+  };
+  for (let i = 0; i < 2; i++) {
+    const result = await app.request("https://worker.example/api/v1/release", {}, {
+      ...env, GITHUB_READ_TOKEN: undefined,
+    });
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { repo, assets: [], stale: false });
+  }
+  assert.equal(calls, 1);
+});
 test("release cache, stale copy, no secrets", async () => {
   let calls = 0;
   const sha = "a".repeat(64);

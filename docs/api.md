@@ -14,6 +14,8 @@ Browser requests accept the exact ALLOWED_ORIGIN or http://localhost:4321. POST 
 
 ## Release data
 
+Before the first stable Windows release, a GitHub 404 with no previous release returns `{ "repo": "MaksimGuglyk/hurvyn", "assets": [], "stale": false }`. With no GITHUB_READ_TOKEN configured, the Worker uses anonymous public GitHub reads with lower rate limits. Configure a read-only token for higher limits.
+
 The response contains repo, tag, version, date (GitHub published_at), notes, stale and assets. Each asset has file, size in bytes, sha256 as 64 lowercase hexadecimal characters and url. The installer and portable zip come first. The Worker reads the latest public release using a server-side token, reads the public SHA256SUMS without that token, and rejects conflicting GitHub asset digests. The Pages build verifies the actual bytes. Asset downloads go straight to GitHub.
 
 The Cache API holds a separate last-good copy for up to seven days. If the upstream fetch fails after the ten-minute entry expires, this copy returns stale=true. Cache eviction or a cold location can leave no copy. The Worker then returns 503 and the static HTML keeps the build-time release and displays the fallback notice. Counts include zeroes for catalog IDs and can lag writes by five minutes. They measure accepted clicks. The static fallback reflects GitHub's asset counts, which have a different scope.

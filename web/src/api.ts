@@ -1,5 +1,6 @@
 import {
   appFiles,
+  type PendingRelease,
   type Release,
   type DownloadEvent,
   type PackCounts,
@@ -30,7 +31,12 @@ function size(n: number) {
 }
 async function updateRelease() {
   try {
-    const data = await get<Release>("release");
+    const data = await get<Release | PendingRelease>("release");
+    if (!("tag" in data)) {
+      if (data.repo !== document.body.dataset.repo || data.assets.length !== 0)
+        throw Error();
+      return;
+    }
     if (
       !/^[\w.-]+\/[\w.-]+$/.test(data.repo) ||
       (document.body.dataset.repo &&
