@@ -45,7 +45,7 @@ const vars = {
 };
 const config = fs
   .readFileSync("wrangler.toml", "utf8")
-  .replace(/^(\w+) = ".+"$/gm, (line, key) => {
+  .replace(/^(\w+) = ".*"$/gm, (line, key) => {
     if (key === "database_id")
       return key + " = " + JSON.stringify(n++ ? STAGING_D1_ID : D1_ID);
     return Object.hasOwn(vars, key)
