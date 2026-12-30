@@ -1,0 +1,12 @@
+{
+  "colors": {
+    "background": "#201635",
+    "surface": "#403059",
+    "accent": "#bc9aff",
+    "highlight": "#ffb020",
+    "text": "#ffffff"
+  },
+  "radius": 22,
+  "blur": 18,
+  "typography": "Segoe UI Variable"
+}

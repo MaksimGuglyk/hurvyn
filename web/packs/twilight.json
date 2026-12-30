@@ -1,0 +1,33 @@
+{
+  "id": "twilight",
+  "type": "theme",
+  "name": "Twilight",
+  "description": "Violet glass, warm highlights and soft corners for the island.",
+  "uk": {
+    "name": "Сутінки",
+    "description": "Фіолетове скло, теплі акценти та заокруглені кути острівця."
+  },
+  "tags": [
+    "violet",
+    "dark",
+    "фіолетовий",
+    "темна"
+  ],
+  "author": "Hurvyn",
+  "version": "1.0.0",
+  "minimum": "1.0.0",
+  "license": "CC0 1.0",
+  "date": "2026-12-29",
+  "previews": [
+    "dusk-400.webp",
+    "dusk-1600.webp"
+  ],
+  "assets": [
+    {
+      "file": "twilight.hvtheme",
+      "size": 219,
+      "sha256": "4b3a612e5c3616b5364f13ceda2e8b8722310c28964255423ede2e86c2723785",
+      "url": "https://github.com/{repo}/releases/download/{tag}/twilight.hvtheme"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "dusk-ridge",
+  "type": "wallpaper",
+  "name": "Dusk Ridge",
+  "description": "Layers of purple peaks under a peach sky in 4K and 1080p.",
+  "uk": {
+    "name": "Вечірні гори",
+    "description": "Фіолетові гори під персиковим небом у 4K та 1080p."
+  },
+  "tags": [
+    "sunset",
+    "mountains",
+    "захід",
+    "гори"
+  ],
+  "author": "Hurvyn",
+  "version": "1.0.0",
+  "minimum": "1.0.0",
+  "license": "CC0 1.0",
+  "date": "2026-12-28",
+  "previews": [
+    "dusk-400.webp",
+    "dusk-1600.webp"
+  ],
+  "assets": [
+    {
+      "file": "dusk-3840.webp",
+      "size": 479648,
+      "sha256": "6fd1a5be6bcbf85da6ec73a36b9e1538f777d7716dbdda9b6eb53108a38d24b0",
+      "url": "https://github.com/{repo}/releases/download/{tag}/dusk-3840.webp"
+    },
+    {
+      "file": "dusk-1920.webp",
+      "size": 72148,
+      "sha256": "b84d600a360df7ce408d898eedbf0bb60f7f72076195d9bcc97d4361f78256fb",
+      "url": "https://github.com/{repo}/releases/download/{tag}/dusk-1920.webp"
+    }
+  ]
+}

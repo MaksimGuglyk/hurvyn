@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.hvtheme -text
+*.hvwidgets -text
+*.webp -text
+*.jpg -text
+*.ico -text
+*.png -text
+*.mp4 -text
