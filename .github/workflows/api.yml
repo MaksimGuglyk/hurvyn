@@ -36,6 +36,7 @@ jobs:
           CONTACT_TO: ${{ vars.CONTACT_TO }}
           CONTACT_FROM: ${{ vars.CONTACT_FROM }}
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
+          MIRROR_ORIGIN: ${{ vars.MIRROR_ORIGIN }}
         run: node scripts/config.mjs
       - name: Migrate and deploy staging
         env:

@@ -2,7 +2,7 @@
 
 All paths use the Worker HTTPS origin. [Shared response and request types](../shared/api.ts) are the contract used by the site and API. No account, session cookie or browser token is required. POST requests use application/json and a maximum body of 16 KiB. Responses include JSON content type, nosniff and an explicit Cache-Control value. Writes, health, stale releases and errors use no-store.
 
-Browser requests accept the exact ALLOWED_ORIGIN or http://localhost:4321. POST requires Origin. GET without Origin supports command-line health checks. OPTIONS handles preflight. An unlisted origin receives 403. CORS does not authenticate a caller.
+Browser requests accept the exact ALLOWED_ORIGIN, the optional exact MIRROR_ORIGIN or http://localhost:4321. POST requires Origin. GET without Origin supports command-line health checks. OPTIONS handles preflight. An unlisted origin receives 403. CORS does not authenticate a caller.
 
 | Method and path | Success response | Fresh cache |
 | --- | --- | --- |

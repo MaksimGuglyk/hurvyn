@@ -13,6 +13,7 @@ const db = new DatabaseSync(":memory:");
 db.exec(readFileSync("migrations/0001_counters.sql", "utf8"));
 const env = {
   ALLOWED_ORIGIN: origin,
+  MIRROR_ORIGIN: "https://hurvyn.pages.dev",
   BUILD_VERSION: "test",
   RELEASE_REPO: repo,
   GITHUB_READ_TOKEN: token,
@@ -222,13 +223,14 @@ test("independent sliding windows and expiry", async () => {
   }
 });
 test("CORS, body limit, headers and errors", async () => {
-  for (const site of [origin, "http://localhost:4321"]) {
+  for (const site of [origin, env.MIRROR_ORIGIN, "http://localhost:4321"]) {
     const health = await request("health", undefined, site);
     assert.equal(health.headers.get("access-control-allow-origin"), site);
     assert.deepEqual(await health.json(), { status: "ok", version: "test" });
   }
   for (const [status, res] of [
     [403, await request("health", undefined, "https://wrong.invalid")],
+    [403, await request("health", undefined, "https://other.pages.dev")],
     [404, await request("missing")],
     [413, await request("contact", "x".repeat(16385))],
   ] as const) {

@@ -1,6 +1,6 @@
 # Hurvyn
 
-[English website](https://maksimguglyk.github.io/hurvyn/) · [Українською](https://maksimguglyk.github.io/hurvyn/uk/) · [Visuals](https://maksimguglyk.github.io/hurvyn/visuals/)
+[English website](https://hurvyn.pages.dev/) · [Українською](https://hurvyn.pages.dev/uk/) · [Visuals](https://hurvyn.pages.dev/visuals/)
 
 The bilingual download site for Hurvyn, a Windows 11 desktop overlay. This repository contains the Astro site, the optional Cloudflare Worker, shared types, and example visuals.
 

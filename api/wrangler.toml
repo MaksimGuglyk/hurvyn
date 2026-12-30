@@ -10,6 +10,7 @@ command = "node scripts/catalog.mjs"
 enabled = false
 
 [vars]
+MIRROR_ORIGIN = ""
 ALLOWED_ORIGIN = "https://username.github.io"
 RELEASE_REPO = "owner/hurvyn"
 CONTACT_TO = "contact@example.invalid"
@@ -27,6 +28,7 @@ name = "hurvyn-api-staging"
 workers_dev = true
 
 [env.staging.vars]
+MIRROR_ORIGIN = ""
 ALLOWED_ORIGIN = "https://username.github.io"
 RELEASE_REPO = "owner/hurvyn"
 CONTACT_TO = "contact@example.invalid"

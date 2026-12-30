@@ -1,5 +1,20 @@
 # Deploy Hurvyn
 
+The primary site is https://hurvyn.pages.dev/ and the GitHub Pages mirror has its own build with the /hurvyn/ base. GitHub Actions publishes the mirror on main. To update the primary Cloudflare Pages deployment, run the following in PowerShell from web/ with dependencies installed in both web/ and api/ and a Pages-authorized Wrangler session.
+
+```powershell
+$env:SITE_URL = "https://hurvyn.pages.dev/"
+$env:PUBLIC_API_ORIGIN = "https://hurvyn-api.hurvyn-api.workers.dev"
+$env:RELEASE_REPO = "MaksimGuglyk/hurvyn"
+$env:VISUALS_TAG = "visuals-v1"
+npm run build
+if ($LASTEXITCODE -eq 0) {
+  ..\api\node_modules\.bin\wrangler.cmd pages deploy dist --project-name hurvyn --branch main
+}
+```
+
+Set ALLOWED_ORIGIN to https://hurvyn.pages.dev and MIRROR_ORIGIN to https://maksimguglyk.github.io for the two Worker environments. The contact form stays disabled until its widget key and service credentials are configured.
+
 Use Node 24, npm and a public GitHub repository named `hurvyn`. The project site defaults to `https://username.github.io/hurvyn/`. The API lives on a separate HTTPS origin. Configure independent staging and production databases. The GitHub repository needs the root workflows, shared types, web, api, CHANGELOG.md and the existing brand assets.
 
 ## 1. Prepare GitHub Pages
@@ -26,6 +41,7 @@ Keep wrangler.toml as the template. Record both database IDs. Configure the foll
 | D1_ID | Production database UUID |
 | STAGING_D1_ID | Separate staging database UUID |
 | ALLOWED_ORIGIN | https://username.github.io (defaults to repository owner) |
+| MIRROR_ORIGIN | Optional second exact HTTPS origin for the other production site. Leave empty without a mirror. |
 | CONTACT_FROM | Hurvyn &lt;website@your-verified-domain.example&gt; |
 | CONTACT_TO | Recipient mailbox |
 | PUBLIC_API_ORIGIN | https://hurvyn-api.your-subdomain.workers.dev |

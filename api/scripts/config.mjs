@@ -12,6 +12,11 @@ const {
 const origin =
   ALLOWED_ORIGIN ||
   "https://" + GITHUB_REPOSITORY.split("/")[0].toLowerCase() + ".github.io";
+const mirror = process.env.MIRROR_ORIGIN || "";
+assert(
+  !mirror || (new URL(mirror).origin === mirror && mirror.startsWith("https://")),
+  "Invalid MIRROR_ORIGIN",
+);
 assert(
   new URL(origin).origin === origin && origin.startsWith("https://"),
   "Invalid ALLOWED_ORIGIN",
@@ -31,6 +36,7 @@ assert(
 );
 let n = 0;
 const vars = {
+  MIRROR_ORIGIN: mirror,
   ALLOWED_ORIGIN: origin,
   RELEASE_REPO: GITHUB_REPOSITORY,
   CONTACT_TO,

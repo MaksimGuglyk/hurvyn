@@ -15,6 +15,7 @@ import { allow } from "./rate";
 export interface Bindings {
   DB: D1Database;
   ALLOWED_ORIGIN: string;
+  MIRROR_ORIGIN?: string;
   CONTACT_TO: string;
   CONTACT_FROM: string;
   RELEASE_REPO: string;
@@ -48,7 +49,9 @@ app.use("*", async (c, next) => {
   if (origin !== undefined) {
     if (
       !origin ||
-      (origin !== c.env.ALLOWED_ORIGIN && origin !== "http://localhost:4321")
+      (origin !== c.env.ALLOWED_ORIGIN &&
+        origin !== c.env.MIRROR_ORIGIN &&
+        origin !== "http://localhost:4321")
     )
       return fail(c, 403, "origin_denied", "Origin not allowed.");
     c.header("Access-Control-Allow-Origin", origin);
